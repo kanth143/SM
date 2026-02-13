@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Scrap Manager Pro v12.0</title>
+    <style>
+        :root { --primary:#00897b; --danger:#d32f2f; --warn:#fbc02d; --bg:#f4f6f8; --dark:#37474f; }
+        body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); margin:0; padding-bottom:90px; padding-top:env(safe-area-inset-top); }
+        header { background:var(--primary); color:#fff; padding:15px; padding-top:40px; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+        .header-top { display:flex; justify-content:space-between; align-items:center; }
+        .logout-btn { background:rgba(255,255,255,0.25); border:none; color:#fff; padding:6px 14px; border-radius:6px; font-size:12px; font-weight:bold; }
+
+        .firm-selector { margin-top:12px; background:rgba(0,0,0,0.12); padding:8px; border-radius:8px; }
+        .firm-selector label { display:block; color:rgba(255,255,255,0.9); font-size:11px; margin-bottom:4px; }
+        .firm-selector select {
+            width:100%; height:42px; border:none; border-radius:6px;
+            background:#ffffff; color:#111; font-size:16px; font-weight:700;
+            padding:0 10px; -webkit-appearance:none; appearance:none;
+        }
+
+        .tabs { display:flex; overflow-x:auto; background:#fff; padding:12px 10px; gap:10px; position:sticky; top:0; z-index:100; border-bottom:1px solid #e0e0e0; scrollbar-width:none; }
+        .tabs::-webkit-scrollbar { display:none; }
+        .tab { padding:8px 18px; border:none; background:#f0f0f0; border-radius:20px; white-space:nowrap; font-size:14px; color:#555; font-weight:500; }
+        .tab.active { background:var(--primary); color:#fff; box-shadow:0 2px 4px rgba(0,137,123,0.3); }
+
+        .container { padding:12px; max-width:650px; margin:0 auto; }
+        .card { background:#fff; padding:16px; border-radius:12px; margin-bottom:14px; box-shadow:0 2px 5px rgba(0,0,0,0.05); }
+        .hidden { display:none; }
+        label { display:block; margin-top:12px; margin-bottom:4px; font-size:13px; font-weight:600; color:#444; }
+        input,select,textarea { width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:14px; background:#fff; box-sizing:border-box; }
+        input:focus,select:focus,textarea:focus { border-color:var(--primary); outline:none; }
+
+        .row { display:flex; justify-content:space-between; align-items:center; }
+        .row-top { font-size:14px; font-weight:600; color:#333; }
+        .row-mid { font-size:13px; color:#555; margin-top:2px; }
+        .row-bot { font-size:13px; color:#777; margin-top:2px; }
+        .row-actions { display:flex; align-items:center; gap:4px; }
+
+        .lock-container { display:flex; align-items:center; font-size:12px; color:#555; margin-bottom:10px; background:#f5f5f5; padding:8px; border-radius:6px; }
+        .lock-container input { width:16px; height:16px; margin-right:8px; }
+
+        .chk-container { display:flex; align-items:center; margin-top:10px; padding:8px; background:#fff3e0; border-radius:8px; border:1px solid #ffe0b2; }
+        .chk-container input { width:18px; height:18px; margin-right:10px; }
+
+        button.action { width:100%; padding:12px; margin-top:14px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; }
+        button.action:active { transform:scale(0.98); }
+        button.sec { background:#fff; border:1px solid #ccc; color:#333; margin-top:8px; }
+        button.warn { background:#fff3e0; color:#e65100; border:1px solid #ffb74d; margin-top:8px; }
+        button.del { background:#fee; color:var(--danger); border:1px solid #ffcdd2; padding:4px 8px; font-size:11px; border-radius:6px; font-weight:600; }
+        button.edit { background:#e3f2fd; color:#1565c0; border:1px solid #90caf9; padding:4px 8px; font-size:11px; border-radius:6px; font-weight:600; margin-right:4px; }
+        button.pay { background:#e8f5e9; color:#2e7d32; border:1px solid #c8e6c9; padding:4px 8px; font-size:11px; border-radius:6px; font-weight:600; margin-right:4px; }
+
+        .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+        .stat-box { background:#e0f2f1; padding:12px; border-radius:10px; text-align:center; font-size:12px; }
+        .stat-val { font-size:18px; font-weight:800; color:var(--primary); display:block; margin-bottom:4px; }
+
+        .list-item { padding:8px 0; border-bottom:1px solid #f0f0f0; }
+
+        table { width:100%; font-size:12px; border-collapse:collapse; margin-top:6px; }
+        th { text-align:left; border-bottom:2px solid #eee; padding:8px 4px; color:#444; font-weight:700; }
+        td { padding:8px 4px; border-bottom:1px solid #f9f9f9; vertical-align:middle; }
+        .tr-right { text-align:right; }
+
+        #toast { visibility:hidden; min-width:200px; background:#323232; color:#fff; text-align:center; border-radius:50px; padding:10px 18px; position:fixed; z-index:999; left:50%; bottom:30px; transform:translateX(-50%); }
+        #toast.show { visibility:visible; animation:fadein 0.3s,fadeout 0.3s 2.5s; }
+
+        .receipt-box { background:#fffde7; border:2px dashed #fbc02d; padding:10px; margin-top:12px; border-radius:8px; display:none; font-size:12px; }
+        .receipt-box.visible { display:block; }
+
+        .modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5); }
+        .modal-content { background:#fefefe; margin:15% auto; padding:16px; border:1px solid #888; width:90%; max-width:400px; border-radius:12px; }
+
+        .filter-row { display:flex; gap:6px; margin-top:4px; }
+        .filter-row input { padding:6px; font-size:11px; }
+
+        .rate-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+
+        @keyframes fadein { from{bottom:20px;opacity:0;} to{bottom:30px;opacity:1;} }
+        @keyframes fadeout { from{bottom:30px;opacity:1;} to{bottom:20px;opacity:0;} }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-top">
+        <div>
+            <h3 style="margin:0;">📦 Scrap Manager v12.0</h3>
+            <span id="headerDate" style="font-size:11px; opacity:0.8; font-weight:500;"></span>
+        </div>
+        <button class="logout-btn" onclick="exitApp()">EXIT</button>
+    </div>
+    <div class="firm-selector">
+        <label>Active Firm</label>
+        <select id="activeFirm" onfocus="this.oldValue=this.value;" onchange="changeFirm(this)"></select>
+    </div>
+</header>
+
+<div class="tabs">
+    <button class="tab active" onclick="showTab(event,'day')">Day</button>
+    <button class="tab" onclick="showTab(event,'purchase')">Purchase</button>
+    <button class="tab" onclick="showTab(event,'sales')">Sales</button>
+    <button class="tab" onclick="showTab(event,'stock')">Stock</button>
+    <button class="tab" onclick="showTab(event,'expense')">Expense</button>
+    <button class="tab" onclick="showTab(event,'pending')">Pending</button>
+    <button class="tab" onclick="showTab(event,'marketing')">Offers</button>
+    <button class="tab" onclick="showTab(event,'items')">Items</button>
+    <button class="tab" onclick="showTab(event,'reports')">Reports</button>
+    <button class="tab" onclick="showTab(event,'backup')">System</button>
+</div>
+
+<div class="container">
+    <div id="toast">Saved Successfully</div>
+
+    <!-- EDIT MODAL -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span style="float:right;cursor:pointer;font-size:20px;" onclick="closeEdit()">&times;</span>
+            <h4 style="margin-top:0">Edit Transaction</h4>
+            <input type="hidden" id="editId">
+            <input type="hidden" id="editType">
+            <div class="row" style="gap:4px;">
+                <div style="flex:1"><label>S.No</label><input type="number" id="editSno"></div>
+                <div style="flex:1"><label>Date</label><input type="date" id="editDate"></div>
+            </div>
+            <label>Vendor/Customer</label><input type="text" id="editVendor" style="text-transform:capitalize">
+            <label>Item</label><select id="editItem"></select>
+            <div class="row" style="gap:4px;">
+                <div style="flex:1"><label>Weight (kg)</label><input type="number" id="editW"></div>
+                <div style="flex:1"><label>Rate (₹/kg)</label><input type="number" id="editR"></div>
+            </div>
+            <label>Notes/UPI (10 digits)</label>
+            <input type="text" id="editNote">
+            <div class="chk-container">
+                <input type="checkbox" id="editPending">
+                <span>Payment Pending?</span>
+            </div>
+            <button class="action" onclick="saveEdit()">Update Transaction</button>
+        </div>
+    </div>
+
+    <!-- DAY TAB -->
+    <div id="day" class="tab-content">
+        <div class="card">
+            <h4 style="margin:0 0 10px; color:#444;">Today's Cash Flow</h4>
+            <div class="stat-grid">
+                <div class="stat-box"><span class="stat-val" id="dOpen">₹0</span>Opening</div>
+                <div class="stat-box" style="background:#e8f5e9"><span class="stat-val" id="dBal" style="color:#2e7d32">₹0</span>In Hand</div>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-box" style="background:#ffebee"><span class="stat-val" id="dPur" style="color:#d32f2f">₹0</span>Paid Purchase</div>
+                <div class="stat-box" style="background:#ffebee"><span class="stat-val" id="dExp" style="color:#d32f2f">₹0</span>Expense</div>
+            </div>
+        </div>
+        <div class="card">
+            <label>Set Opening Cash</label>
+            <div class="row" style="gap:6px;">
+                <input type="date" id="dayDate" style="flex:1;">
+                <input type="number" id="openCash" placeholder="Amount" style="flex:1;">
+            </div>
+            <button class="action" onclick="saveDay()">Set Opening Balance</button>
+        </div>
+    </div>
+
+    <!-- PURCHASE TAB -->
+    <div id="purchase" class="tab-content hidden">
+        <div class="card">
+            <div class="row" style="gap:6px;">
+                <div style="flex:1"><label>S.No</label><input type="number" id="pSno"></div>
+                <div style="flex:1"><label>Date</label><input type="date" id="pDate"></div>
+            </div>
+            <div class="lock-container">
+                <input type="checkbox" id="pLock"><span onclick="document.getElementById('pLock').click()">Lock S.No for next entry</span>
+            </div>
+            <div class="row" style="gap:6px;">
+                <div style="flex:1"><label>Item</label><select id="pItem"></select></div>
+                <div style="flex:1"><label>Vendor</label><input type="text" id="pVendor" style="text-transform:capitalize"></div>
+            </div>
+            <div class="row" style="gap:6px;">
+                <div style="flex:1"><label>Weight (kg)</label><input type="number" id="pW" oninput="calc('p')"></div>
+                <div style="flex:1"><label>Rate (₹/kg)</label><input type="number" id="pR" oninput="calc('p')"></div>
+            </div>
+            <label>Note / UPI No</label><input type="text" id="pNote" placeholder="e.g. 9876543210">
+            <div class="chk-container">
+                <input type="checkbox" id="pPending"><span>Mark as Payment Pending?</span>
+            </div>
+            <p style="text-align:right; font-size:18px; margin:10px 0 4px;">Total: <b id="pT">₹0</b></p>
+            <button class="action" onclick="add('purchase')">Save Purchase</button>
+            <div id="pReceipt" class="receipt-box"></div>
+        </div>
+
+        <div class="card">
+            <div class="row">
+                <h4 style="margin:0;">Purchase History</h4>
+                <button onclick="shareFiltered('purchase')" style="background:#25D366; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px;">Share</button>
+            </div>
+            <div class="filter-row">
+                <input type="date" id="pFrom">
+                <input type="date" id="pTo">
+                <button onclick="renderPurchaseFiltered()" style="padding:6px 10px; font-size:11px;">Filter</button>
+            </div>
+            <div id="pList"></div>
+        </div>
+    </div>
+
+    <!-- SALES TAB -->
+    <div id="sales" class="tab-content hidden">
+        <div class="card">
+            <div class="row" style="gap:6px;">
+                <div style="flex:1"><label>S.No</label><input type="number" id="sSno"></div>
+                <div style="flex:1"><label>Date</label><input type="date" id="sDate"></div>
+            </div>
+            <div class="lock-container">
+                <input type="checkbox" id="sLock"><span onclick="document.getElementById('sLock').click()">Lock S.No for next entry</span>
+            </div>
+            <div class="row" style="gap:6px;">
+                <div style="flex:1"><label>Item</label><select id="sItem"></select></div>
+                <div style="flex:1"><label>Customer</label><input type="text" id="sCust" style="text-transform:capitalize"></div>
+            </div>
+            <div class="row" style="gap:6px;">
+                <div style="flex:1"><label>Weight (kg)</label><input type="number" id="sW" oninput="calc('s')"></div>
+                <div style="flex:1"><label>Rate (₹/kg)</label><input type="number" id="sR" oninput="calc('s')"></div>
+            </div>
+            <label>Note / UPI No</label><input type="text" id="sNote" placeholder="e.g. 9876543210">
+            <div class="chk-container">
+                <input type="checkbox" id="sPending"><span>Mark as Payment Pending?</span>
+            </div>
+            <p style="text-align:right; font-size:18px; margin:10px 0 4px;">Total: <b id="sT">₹0</b></p>
+            <button class="action" onclick="add('sales')">Save Sale</button>
+            <div id="sReceipt" class="receipt-box"></div>
+        </div>
+
+        <div class="card">
+            <div class="row">
+                <h4 style="margin:0;">Sales History</h4>
+                <button onclick="shareFiltered('sales')" style="background:#25D366; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px;">Share</button>
+            </div>
+            <div class="filter-row">
+                <input type="date" id="sFrom">
+                <input type="date" id="sTo">
+                <button onclick="renderSalesFiltered()" style="padding:6px 10px; font-size:11px;">Filter</button>
+            </div>
+            <div id="sList"></div>
+        </div>
+    </div>
+
+    <!-- STOCK TAB -->
+    <div id="stock" class="tab-content hidden">
+        <div class="card">
+            <div class="row">
+                <h4 style="margin:0;">Current Stock</h4>
+                <button onclick="shareStock()" style="background:#25D366; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px;">Share Stock</button>
+            </div>
+            <div class="filter-row">
+                <input type="date" id="stFrom">
+                <input type="date" id="stTo">
+                <button onclick="renderStock()" style="padding:6px 10px; font-size:11px;">Filter</button>
+            </div>
+            <div id="stockTable"></div>
+        </div>
+    </div>
+
+    <!-- EXPENSE TAB -->
+    <div id="expense" class="tab-content hidden">
+        <div class="card">
+            <label>Date</label><input type="date" id="eDate">
+            <label>Description</label><input type="text" id="eDesc" placeholder="e.g. Tea, Diesel">
+            <label>Amount</label><input type="number" id="eAmt">
+            <button class="action" onclick="addExpense()">Save Expense</button>
+        </div>
+        <div class="card">
+            <div class="row">
+                <h4 style="margin:0;">Expense History</h4>
+                <button onclick="shareExpenses()" style="background:#25D366; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px;">Share</button>
+            </div>
+            <div class="filter-row">
+                <input type="date" id="eFrom">
+                <input type="date" id="eTo">
+                <button onclick="renderExpensesFiltered()" style="padding:6px 10px; font-size:11px;">Filter</button>
+            </div>
+            <div id="eList"></div>
+        </div>
+    </div>
+
+    <!-- PENDING TAB -->
+    <div id="pending" class="tab-content hidden">
+        <div class="card">
+            <div class="row">
+                <h4 style="margin:0; color:#e65100;">Pending Payments</h4>
+                <button onclick="shareReport('pending')" style="background:#25D366; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px;">Share</button>
+            </div>
+            <div id="pendingList" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- MARKETING TAB -->
+    <div id="marketing" class="tab-content hidden">
+        <div class="card">
+            <h4 style="margin:0 0 10px; color:#0d47a1;">📢 Supply Offer Generator</h4>
+            <label>Firm Name</label><input type="text" id="mFirm" placeholder="TKV TRADERS" style="text-transform:uppercase">
+            <label>Offer Title</label><input type="text" id="mTitle" placeholder="Today Scrap Purchase Rates">
+            <label>Mobile No (10 Digits)</label><input type="number" id="mPhone" placeholder="7032247602">
+            <label>Place of Supply</label><textarea id="mPlace" rows="2"></textarea>
+            <h5 style="margin:10px 0 5px;">Today’s Delivery Rates (₹/kg)</h5>
+            <div id="rateInputs" class="rate-grid"></div>
+            <button class="action" onclick="generateOffer()" style="background:#25D366;">Generate Message</button>
+            <div id="offerPreview" style="background:#e8f5e9; padding:10px; margin-top:10px; border-radius:8px; font-size:12px; white-space:pre-wrap; display:none;"></div>
+            <button id="copyOfferBtn" class="action" onclick="copyOffer()" style="display:none; background:#546e7a; margin-top:5px;">Copy Text</button>
+            <button id="shareOfferBtn" class="action" onclick="shareOffer()" style="display:none; background:#25D366; margin-top:5px;">Share on WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- ITEMS TAB -->
+    <div id="items" class="tab-content hidden">
+        <div class="card">
+            <label>Add New Item Name</label><input type="text" id="newItemName" placeholder="e.g. Battery" style="text-transform:capitalize">
+            <button class="action" onclick="addNewItem()">Add Item</button>
+        </div>
+        <div class="card">
+            <h4 style="margin:0 0 8px;">My Items</h4>
+            <div id="itemsList"></div>
+        </div>
+    </div>
+
+    <!-- REPORTS TAB -->
+    <div id="reports" class="tab-content hidden">
+        <div class="card">
+            <div class="row">
+                 <h4 style="margin:0;">Daily Business Report</h4>
+                 <button onclick="shareReport('daily')" style="background:#25D366; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:bold;">Share</button>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-box"><span class="stat-val" id="rS">₹0</span>Paid Sales</div>
+                <div class="stat-box"><span class="stat-val" id="rP">₹0</span>Paid Purchases</div>
+                <div class="stat-box"><span class="stat-val" id="rE">₹0</span>Expenses</div>
+                <div class="stat-box" style="background:#e8f5e9;"><span class="stat-val" id="rN" style="color:green">₹0</span>Net Profit</div>
+            </div>
+        </div>
+        <div class="card">
+            <h4 style="margin:0 0 8px;">Stock Avg Purchase</h4>
+            <div id="avgTable"></div>
+        </div>
+    </div>
+
+    <!-- SYSTEM / BACKUP TAB -->
+    <div id="backup" class="tab-content hidden">
+        <div class="card">
+            <h4 style="margin:0 0 5px;">📁 File & Data Sync</h4>
+            <div style="background:#e3f2fd; padding:10px; border-radius:8px; margin-bottom:12px;">
+                <button onclick="connectFile()" style="width:100%; padding:10px; background:#1976d2; color:#fff; border:none; border-radius:6px; font-weight:bold;">🔗 Connect Sync File (Desktop)</button>
+                <span id="fileStatus" style="display:block; font-size:11px; margin-top:4px; color:#1565c0;">Not connected</span>
+                <p style="font-size:11px; color:#555; margin-top:4px;">Desktop: Connected file auto-updates every 5 mins.<br>Android: Use Export JSON/CSV (Downloads).</p>
+            </div>
+
+            <h4 style="margin:0 0 5px;">Backup / Restore</h4>
+            <p id="lastSavedTime" style="font-size:12px; color:green; font-weight:bold; margin-bottom:10px;">Last Auto-Saved: Not yet</p>
+            
+            <label>Full System Backup (JSON)</label>
+            <button class="action sec" onclick="exportJSON()">💾 Export Full JSON</button>
+            <button class="action sec" onclick="document.getElementById('importFile').click()">📂 Upload JSON (Restore)</button>
+            <input type="file" id="importFile" style="display:none" accept=".json" onchange="importJSON(this)">
+            
+            <label style="margin-top:12px;">Data Analysis (CSV)</label>
+            <button class="action sec" onclick="exportCSV()">📊 Export CSV (Excel)</button>
+            <button class="action sec" onclick="document.getElementById('importCSV').click()">📥 Import CSV (Add Data)</button>
+            <input type="file" id="importCSV" style="display:none" accept=".csv" onchange="importCSVFile(this)">
+            
+            <hr style="margin:18px 0; border:0; border-top:1px solid #eee;">
+            
+            <h4 style="margin-bottom:5px;">Danger Zone</h4>
+            <button class="action warn" onclick="clearFirmData()">🧹 Clear Transactions Only (This Firm)</button>
+            <button class="action warn" style="color:#d32f2f; border-color:#ef9a9a;" onclick="deleteCurrentFirm()">🗑️ Delete Entire Firm</button>
+            <button class="action" style="background:#212121; color:#ffcdd2; margin-top:12px; border:2px solid #d32f2f;" onclick="clearAll()">⚠️ FACTORY RESET (ALL FIRMS)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let fileHandle=null;
+let currentFirm=localStorage.getItem('activeFirm') || "TKV Traders";
+
+const defaultDB={
+    purchases:[], sales:[], expenses:[], days:[],
+    items:["Iron","Plastic","Paper","Copper","Aluminum","Steel","Brass","E-Waste","Atta","Ungradedbooks","Gradebooks"],
+    firmInfo:{name:"",phone:"",place:""}
+};
+
+let globalData={};
+let db=defaultDB;
+
+try{
+    globalData=JSON.parse(localStorage.getItem('scrap_manager_v10')) || {};
+    if(!globalData[currentFirm]) globalData[currentFirm]=JSON.parse(JSON.stringify(defaultDB));
+    db=globalData[currentFirm];
+    if(!Array.isArray(db.items)){ db.items=[...defaultDB.items]; }
+}catch(e){
+    globalData={};
+    globalData[currentFirm]=JSON.parse(JSON.stringify(defaultDB));
+    db=globalData[currentFirm];
+}
+
+const today=new Date().toISOString().split('T')[0];
+document.getElementById('headerDate').textContent=new Date().toDateString();
+['dayDate','pDate','sDate','eDate'].forEach(id=>document.getElementById(id).value=today);
+['pFrom','pTo','sFrom','sTo','stFrom','stTo','eFrom','eTo'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value=today;
+});
+
+setInterval(()=>{
+    save();
+    const t=new Date().toLocaleTimeString();
+    document.getElementById('lastSavedTime').textContent="Last Auto-Saved: "+t;
+},5*60*1000);
+
+function showTab(ev,id){
+    document.querySelectorAll('.tab-content').forEach(x=>x.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    ev.currentTarget.classList.add('active');
+    if(id==='reports') renderReports();
+    if(id==='pending') renderPendingTab();
+    if(id==='stock') renderStock();
+    if(id==='expense') renderExpensesFiltered();
+    if(id==='purchase') renderPurchaseFiltered();
+    if(id==='sales') renderSalesFiltered();
+}
+
+function renderFirmSelector(){
+    const sel=document.getElementById('activeFirm');
+    sel.innerHTML="";
+    Object.keys(globalData).forEach(f=>{
+        const o=document.createElement('option');
+        o.value=f; o.textContent=f;
+        if(f===currentFirm) o.selected=true;
+        sel.appendChild(o);
+    });
+    const n=document.createElement('option');
+    n.value="Create New"; n.textContent="+ Create New Firm";
+    sel.appendChild(n);
+    sel.value=currentFirm;
+}
+
+function changeFirm(el){
+    const val=el.value, prev=el.oldValue;
+    if(val==="Create New"){
+        const name=prompt("Enter New Firm Name:");
+        if(name && !globalData[name]){
+            globalData[name]=JSON.parse(JSON.stringify(defaultDB));
+            currentFirm=name; db=globalData[currentFirm];
+            save(); renderFirmSelector(); refreshAll(); showToast("Firm created");
+        }else{
+            if(name && globalData[name]) alert("Firm already exists");
+            el.value=prev || currentFirm;
+        }
+    }else{
+        currentFirm=val; db=globalData[currentFirm];
+        if(!Array.isArray(db.items)){ db.items=[...defaultDB.items]; }
+        localStorage.setItem('activeFirm',currentFirm);
+        renderFirmSelector(); refreshAll(); showToast("Switched to "+currentFirm);
+    }
+}
+
+function refreshAll(){
+    setNextSno();
+    populateDropdowns();
+    renderLists();
+    renderDayStats();
+    renderItemsTab();
+    renderRateInputs();
+    renderReports();
+    renderStock();
+    renderPendingTab();
+    renderExpensesFiltered();
+    renderPurchaseFiltered();
+    renderSalesFiltered();
+}
+
+function setNextSno(){
+    const maxP=db.purchases.reduce((m,x)=>Math.max(m,parseInt(x.sno||0)),0);
+    const maxS=db.sales.reduce((m,x)=>Math.max(m,parseInt(x.sno||0)),0);
+    document.getElementById('pSno').value=maxP+1;
+    document.getElementById('sSno').value=maxS+1;
+}
+
+function populateDropdowns(){
+    const pSel=document.getElementById('pItem');
+    const sSel=document.getElementById('sItem');
+    const eSel=document.getElementById('editItem');
+    pSel.innerHTML=""; sSel.innerHTML=""; eSel.innerHTML="";
+    db.items.forEach(i=>{
+        const opt=`<option value="${i}">${i}</option>`;
+        pSel.innerHTML+=opt; sSel.innerHTML+=opt; eSel.innerHTML+=opt;
+    });
+}
+
+function calc(pre){
+    const w=parseFloat(document.getElementById(pre+'W').value||0);
+    const r=parseFloat(document.getElementById(pre+'R').value||0);
+    document.getElementById(pre+'T').textContent='₹'+(w*r).toFixed(0);
+}
+
+function validateNote(n){
+    return !( /^\d+$/.test(n) && n.length!==10 );
+}
+
+function add(type){
+    const p=type==='purchase'?'p':'s';
+    const sno=document.getElementById(p+'Sno').value;
+    const w=parseFloat(document.getElementById(p+'W').value||0);
+    const r=parseFloat(document.getElementById(p+'R').value||0);
+    const note=document.getElementById(p+'Note').value.trim();
+    if(!sno || !w || !r){ alert("S.No, Weight, and Rate are required"); return; }
+    if(note && !validateNote(note)){ alert("Invalid UPI (Must be 10 digits)"); return; }
+
+    const arr=type==='purchase'?db.purchases:db.sales;
+    if(arr.some(x=>String(x.sno)===String(sno))){
+        if(!confirm(`S.No ${sno} exists. Add another line with same S.No?`)) return;
+    }
+
+    const entry={
+        id:Date.now(),
+        sno:sno,
+        date:document.getElementById(p+'Date').value,
+        item:document.getElementById(p+'Item').value,
+        vendor:document.getElementById(p+(type==='purchase'?'Vendor':'Cust')).value,
+        w:w,
+        r:r,
+        t:(w*r).toFixed(0),
+        note:note,
+        status:document.getElementById(p+'Pending').checked?'pending':'paid'
+    };
+    arr.push(entry);
+    save(); renderLists();
+    if(!document.getElementById(p+'Lock').checked) setNextSno();
+
+    const box=document.getElementById(p+'Receipt');
+    box.innerHTML=`<b>${entry.item}</b><br>${entry.vendor || '-'}<br>${entry.w} kg × ₹${entry.r} = <b>₹${parseInt(entry.t).toLocaleString()}</b>${entry.status==='pending'?' (PENDING)':''}`;
+    box.classList.add('visible');
+    setTimeout(()=>box.classList.remove('visible'),3500);
+
+    document.getElementById(p+'W').value='';
+    document.getElementById(p+'R').value='';
+    document.getElementById(p+'T').textContent='₹0';
+    document.getElementById(p+'Note').value='';
+    renderStock();
+}
+
+async function save(){
+    try{
+        localStorage.setItem('scrap_manager_v10',JSON.stringify(globalData));
+        if(fileHandle){
+            const writable=await fileHandle.createWritable();
+            await writable.write(JSON.stringify(globalData));
+            await writable.close();
+            document.getElementById('fileStatus').textContent="✅ Synced: "+fileHandle.name;
+        }
+    }catch(e){ console.log(e); }
+}
+
+async function connectFile(){
+    try{
+        fileHandle=await window.showSaveFilePicker({types:[{description:'JSON File',accept:{'application/json':['.json']}}]});
+        document.getElementById('fileStatus').textContent="✅ Connected: "+fileHandle.name;
+        save();
+    }catch(e){ alert("Connection cancelled or not supported."); }
+}
+
+function renderLists(){
+    renderTransList('pList',db.purchases,'purchase');
+    renderTransList('sList',db.sales,'sales');
+    renderExpensesFiltered();
+}
+
+function renderTransList(cid,arr,type){
+    const c=document.getElementById(cid); if(!c) return;
+    c.innerHTML='';
+    [...arr].slice().reverse().forEach(x=>{
+        const pendingTag=x.status==='pending'?' <span style="color:#e65100;font-weight:600;">(PENDING)</span>':'';
+        c.innerHTML+=`<div class="list-item">
+            <div class="row row-top">
+                <span>#${x.sno} ${x.item}</span>
+                <span>₹${Number(x.t).toFixed(0)}</span>
+            </div>
+            <div class="row-mid">
+                ${x.vendor || '-'}${pendingTag}
+            </div>
+            <div class="row">
+                <span class="row-bot">${Number(x.w)} kg × ₹${Number(x.r)} /kg (${x.date})</span>
+                <span class="row-actions">
+                    <button class="edit" onclick="openEdit('${type}',${x.id})">Edit</button>
+                    <button class="del" onclick="delItem('${type}',${x.id})">Del</button>
+                </span>
+            </div>
+        </div>`;
+    });
+}
+
+function openEdit(type,id){
+    const arr=type==='purchase'?db.purchases:db.sales;
+    const it=arr.find(x=>x.id===id);
+    if(!it) return;
+    document.getElementById('editId').value=id;
+    document.getElementById('editType').value=type;
+    document.getElementById('editSno').value=it.sno;
+    document.getElementById('editDate').value=it.date;
+    document.getElementById('editVendor').value=it.vendor;
+    document.getElementById('editItem').value=it.item;
+    document.getElementById('editW').value=it.w;
+    document.getElementById('editR').value=it.r;
+    document.getElementById('editNote').value=it.note||'';
+    document.getElementById('editPending').checked=(it.status==='pending');
+    document.getElementById('editModal').style.display='block';
+}
+function closeEdit(){ document.getElementById('editModal').style.display='none'; }
+
+function saveEdit(){
+    const id=parseInt(document.getElementById('editId').value);
+    const type=document.getElementById('editType').value;
+    const arr=type==='purchase'?db.purchases:db.sales;
+    const it=arr.find(x=>x.id===id); if(!it) return;
+    it.sno=document.getElementById('editSno').value;
+    it.date=document.getElementById('editDate').value;
+    it.vendor=document.getElementById('editVendor').value;
+    it.item=document.getElementById('editItem').value;
+    it.w=parseFloat(document.getElementById('editW').value||0);
+    it.r=parseFloat(document.getElementById('editR').value||0);
+    it.t=(it.w*it.r).toFixed(0);
+    it.note=document.getElementById('editNote').value;
+    it.status=document.getElementById('editPending').checked?'pending':'paid';
+    save(); renderLists(); renderStock(); closeEdit(); showToast("Updated");
+}
+
+function delItem(type,id){
+    if(!confirm('Delete this entry?')) return;
+    if(type==='purchase') db.purchases=db.purchases.filter(x=>x.id!==id);
+    else db.sales=db.sales.filter(x=>x.id!==id);
+    save(); renderLists(); renderStock();
+}
+function delExp(id){
+    if(!confirm('Delete this expense?')) return;
+    db.expenses=db.expenses.filter(x=>x.id!==id);
+    save(); renderExpensesFiltered();
+}
+
+function saveDay(){
+    const d=document.getElementById('dayDate').value;
+    const amt=parseFloat(document.getElementById('openCash').value||0);
+    db.days=db.days.filter(x=>x.date!==d);
+    db.days.push({date:d,amt:amt});
+    save(); renderDayStats(); showToast("Opening set");
+}
+
+function renderDayStats(){
+    const d=document.getElementById('dayDate').value;
+    const op=parseFloat((db.days.find(x=>x.date===d)||{}).amt||0);
+    const p=db.purchases.filter(x=>x.date===d && x.status!=='pending')
+             .reduce((a,b)=>a+parseFloat(b.t||0),0);
+    const e=db.expenses.filter(x=>x.date===d)
+             .reduce((a,b)=>a+parseFloat(b.amt||0),0);
+    document.getElementById('dOpen').textContent='₹'+op.toFixed(0);
+    document.getElementById('dPur').textContent='₹'+p.toFixed(0);
+    document.getElementById('dExp').textContent='₹'+e.toFixed(0);
+    document.getElementById('dBal').textContent='₹'+(op-p-e).toFixed(0);
+}
+
+function addExpense(){
+    db.expenses.push({
+        id:Date.now(),
+        date:document.getElementById('eDate').value,
+        desc:document.getElementById('eDesc').value,
+        amt:parseFloat(document.getElementById('eAmt').value||0)
+    });
+    save(); renderExpensesFiltered(); showToast("Expense added");
+}
+
+function renderExpensesFiltered(){
+    const from=document.getElementById('eFrom')?.value || '';
+    const to=document.getElementById('eTo')?.value || '';
+    const l=document.getElementById('eList'); if(!l) return;
+    l.innerHTML='';
+    let arr=[...db.expenses];
+    if(from && to){
+        arr=arr.filter(x=>x.date>=from && x.date<=to);
+    }
+    arr.sort((a,b)=>b.date.localeCompare(a.date));
+    arr.forEach(x=>{
+        l.innerHTML+=`<div class="list-item">
+            <div class="row row-top"><span>${x.desc}</span><span style="color:#d32f2f;">-₹${Number(x.amt).toFixed(0)}</span></div>
+            <div class="row row-bot"><span>${x.date}</span><button class="del" onclick="delExp(${x.id})">Del</button></div>
+        </div>`;
+    });
+    if(!arr.length) l.innerHTML='<p style="font-size:12px;color:#888;margin-top:10px;">No expenses in range.</p>';
+}
+
+function renderItemsTab(){
+    const l=document.getElementById('itemsList'); l.innerHTML='';
+    db.items.forEach(i=>{
+        l.innerHTML+=`<div class="row" style="padding:6px 0; border-bottom:1px solid #eee;">
+            <span>${i}</span><button class="del" onclick="deleteCustomItem('${i}')">Del</button>
+        </div>`;
+    });
+}
+function addNewItem(){
+    const n=document.getElementById('newItemName').value.trim();
+    if(n && !db.items.includes(n)){
+        db.items.push(n); save(); refreshAll(); document.getElementById('newItemName').value='';
+    }
+}
+function deleteCustomItem(n){
+    if(!confirm('Delete item from list?')) return;
+    db.items=db.items.filter(x=>x!==n); save(); refreshAll();
+}
+
+function renderReports(){
+    const s=db.sales.filter(x=>x.status!=='pending').reduce((a,b)=>a+parseFloat(b.t||0),0);
+    const p=db.purchases.filter(x=>x.status!=='pending').reduce((a,b)=>a+parseFloat(b.t||0),0);
+    const e=db.expenses.reduce((a,b)=>a+parseFloat(b.amt||0),0);
+    document.getElementById('rS').textContent='₹'+s.toFixed(0);
+    document.getElementById('rP').textContent='₹'+p.toFixed(0);
+    document.getElementById('rE').textContent='₹'+e.toFixed(0);
+    document.getElementById('rN').textContent='₹'+(s-p-e).toFixed(0);
+
+    let stats={};
+    db.purchases.forEach(x=>{
+        if(!stats[x.item]) stats[x.item]={w:0,t:0};
+        stats[x.item].w+=parseFloat(x.w||0);
+        stats[x.item].t+=parseFloat(x.t||0);
+    });
+    let html='<table><tr><th style="width:40%">Item</th><th class="tr-right">Wgt</th><th class="tr-right">Avg</th><th class="tr-right">Total</th></tr>';
+    Object.keys(stats).forEach(k=>{
+        const w=stats[k].w, t=stats[k].t;
+        if(w>0) html+=`<tr><td>${k}</td><td class="tr-right">${w.toFixed(1)}</td><td class="tr-right">₹${(t/w).toFixed(1)}</td><td class="tr-right">₹${t.toFixed(0)}</td></tr>`;
+    });
+    html+='</table>';
+    document.getElementById('avgTable').innerHTML=html;
+}
+
+function renderPendingTab(){
+    const l=document.getElementById('pendingList'); l.innerHTML='';
+    let count=0;
+    db.sales.filter(x=>x.status==='pending').forEach(x=>{ count++; l.innerHTML+=pendingCard(x,'sales'); });
+    db.purchases.filter(x=>x.status==='pending').forEach(x=>{ count++; l.innerHTML+=pendingCard(x,'purchase'); });
+    if(!count) l.innerHTML='<p style="text-align:center;color:#999;margin-top:10px;font-size:12px;">No pending payments.</p>';
+}
+function pendingCard(x,type){
+    const label=type==='sales'?'Receive from '+(x.vendor||'-'):'Pay to '+(x.vendor||'-');
+    const note=x.note?`<br><span style="font-size:11px;color:#555;">${x.note}</span>`:'';
+    return `<div class="list-item" style="background:#fff8e1; border-radius:8px; padding:8px; margin-bottom:6px;">
+        <div class="row row-top"><span style="color:#e65100;">${label}</span><span>₹${Number(x.t).toFixed(0)}</span></div>
+        <div class="row-bot">${x.item} (${x.w}kg) - ${x.date}${note}</div>
+        <div class="row" style="margin-top:4px;"><span></span><button class="pay" onclick="markPaid('${type}',${x.id})">✅ Paid</button></div>
+    </div>`;
+}
+function markPaid(type,id){
+    if(!confirm('Mark as paid?')) return;
+    const arr=type==='sales'?db.sales:db.purchases;
+    const it=arr.find(x=>x.id===id); if(!it) return;
+    it.status='paid'; save(); renderPendingTab(); renderLists();
+}
+
+// Date helpers
+function inRange(date,from,to){
+    if(from && date<from) return false;
+    if(to && date>to) return false;
+    return true;
+}
+
+// Purchase / Sales filter rendering
+function renderPurchaseFiltered(){
+    const from=document.getElementById('pFrom')?.value || '';
+    const to=document.getElementById('pTo')?.value || '';
+    const c=document.getElementById('pList'); if(!c) return;
+    let arr=[...db.purchases];
+    if(from && to) arr=arr.filter(x=>inRange(x.date,from,to));
+    arr.sort((a,b)=>b.date.localeCompare(a.date));
+    c.innerHTML='';
+    arr.forEach(x=>{
+        const pendingTag=x.status==='pending'?' <span style="color:#e65100;font-weight:600;">(PENDING)</span>':'';
+        c.innerHTML+=`<div class="list-item">
+            <div class="row row-top"><span>#${x.sno} ${x.item}</span><span>₹${Number(x.t).toFixed(0)}</span></div>
+            <div class="row-mid">${x.vendor||'-'}${pendingTag}</div>
+            <div class="row"><span class="row-bot">${x.w}kg × ₹${x.r}/kg (${x.date})</span>
+            <span class="row-actions"><button class="edit" onclick="openEdit('purchase',${x.id})">Edit</button><button class="del" onclick="delItem('purchase',${x.id})">Del</button></span></div>
+        </div>`;
+    });
+    if(!arr.length) c.innerHTML='<p style="font-size:12px;color:#888;margin-top:10px;">No purchases in range.</p>';
+}
+function renderSalesFiltered(){
+    const from=document.getElementById('sFrom')?.value || '';
+    const to=document.getElementById('sTo')?.value || '';
+    const c=document.getElementById('sList'); if(!c) return;
+    let arr=[...db.sales];
+    if(from && to) arr=arr.filter(x=>inRange(x.date,from,to));
+    arr.sort((a,b)=>b.date.localeCompare(a.date));
+    c.innerHTML='';
+    arr.forEach(x=>{
+        const pendingTag=x.status==='pending'?' <span style="color:#e65100;font-weight:600;">(PENDING)</span>':'';
+        c.innerHTML+=`<div class="list-item">
+            <div class="row row-top"><span>#${x.sno} ${x.item}</span><span>₹${Number(x.t).toFixed(0)}</span></div>
+            <div class="row-mid">${x.vendor||'-'}${pendingTag}</div>
+            <div class="row"><span class="row-bot">${x.w}kg × ₹${x.r}/kg (${x.date})</span>
+            <span class="row-actions"><button class="edit" onclick="openEdit('sales',${x.id})">Edit</button><button class="del" onclick="delItem('sales',${x.id})">Del</button></span></div>
+        </div>`;
+    });
+    if(!arr.length) c.innerHTML='<p style="font-size:12px;color:#888;margin-top:10px;">No sales in range.</p>';
+}
+
+// Stock calculation from Purchases - Sales with date range
+function computeStock(from,to){
+    const stock={};
+    db.items.forEach(i=>stock[i]={in:0,out:0});
+    db.purchases.forEach(x=>{
+        if(inRange(x.date,from,to)){
+            if(!stock[x.item]) stock[x.item]={in:0,out:0};
+            stock[x.item].in+=parseFloat(x.w||0);
+        }
+    });
+    db.sales.forEach(x=>{
+        if(inRange(x.date,from,to)){
+            if(!stock[x.item]) stock[x.item]={in:0,out:0};
+            stock[x.item].out+=parseFloat(x.w||0);
+        }
+    });
+    return stock;
+}
+function renderStock(){
+    const from=document.getElementById('stFrom')?.value || '';
+    const to=document.getElementById('stTo')?.value || '';
+    const st=computeStock(from,to);
+    const div=document.getElementById('stockTable'); if(!div) return;
+    let html='<table><tr><th>Item</th><th class="tr-right">In</th><th class="tr-right">Out</th><th class="tr-right">Balance</th></tr>';
+    Object.keys(st).forEach(k=>{
+        const v=st[k];
+        const bal=v.in-v.out;
+        if(v.in!==0 || v.out!==0 || bal!==0)
+            html+=`<tr><td>${k}</td><td class="tr-right">${v.in.toFixed(1)}</td><td class="tr-right">${v.out.toFixed(1)}</td><td class="tr-right">${bal.toFixed(1)}</td></tr>`;
+    });
+    html+='</table>';
+    div.innerHTML=html;
+}
+
+// WhatsApp share helper using click-to-chat [web:214]
+function openWhatsAppWithText(text){
+    const encoded=encodeURIComponent(text);
+    const url=`https://wa.me/?text=${encoded}`; // [web:214]
+    window.open(url,'_blank');
+}
+
+// Share purchase/sales filtered
+function shareFiltered(type){
+    const isP=type==='purchase';
+    const from=document.getElementById(isP?'pFrom':'sFrom').value;
+    const to=document.getElementById(isP?'pTo':'sTo').value;
+    let arr=isP?[...db.purchases]:[...db.sales];
+    if(from && to) arr=arr.filter(x=>inRange(x.date,from,to));
+    if(!arr.length){ alert("No entries in selected range."); return; }
+    const title=isP?"Purchase":"Sales";
+    let text=`${title} Report – ${currentFirm}\nRange: ${from||'-'} to ${to||'-'}\n\n`;
+    arr.forEach(x=>{
+        text+=`#${x.sno} ${x.item} ${x.w}kg @₹${x.r} = ₹${x.t} (${x.date}) ${x.vendor||''}${x.status==='pending'?' [PENDING]':''}\n`;
+    });
+    openWhatsAppWithText(text);
+}
+
+// Share stock report
+function shareStock(){
+    const from=document.getElementById('stFrom').value;
+    const to=document.getElementById('stTo').value;
+    const st=computeStock(from,to);
+    let text=`Stock Report – ${currentFirm}\nRange: ${from||'-'} to ${to||'-'}\n\n`;
+    let any=false;
+    Object.keys(st).forEach(k=>{
+        const v=st[k]; const bal=v.in-v.out;
+        if(v.in!==0 || v.out!==0 || bal!==0){
+            any=true;
+            text+=`${k}: In ${v.in.toFixed(1)}kg, Out ${v.out.toFixed(1)}kg, Bal ${bal.toFixed(1)}kg\n`;
+        }
+    });
+    if(!any){ alert("No stock movement in this range."); return; }
+    openWhatsAppWithText(text);
+}
+
+// Share expenses
+function shareExpenses(){
+    const from=document.getElementById('eFrom').value;
+    const to=document.getElementById('eTo').value;
+    let arr=[...db.expenses];
+    if(from && to) arr=arr.filter(x=>inRange(x.date,from,to));
+    if(!arr.length){ alert("No expenses in range."); return; }
+    let total=arr.reduce((a,b)=>a+parseFloat(b.amt||0),0);
+    let text=`Expense Report – ${currentFirm}\nRange: ${from||'-'} to ${to||'-'}\nTotal: ₹${total.toFixed(0)}\n\n`;
+    arr.forEach(x=>{
+        text+=`${x.date}: ${x.desc} – ₹${x.amt}\n`;
+    });
+    openWhatsAppWithText(text);
+}
+
+// Existing daily/pending/offer share
+function shareReport(mode){
+    if(mode==='pending'){
+        let text=`📋 Pending Payments – ${currentFirm}\n\n`;
+        let count=0;
+        db.sales.filter(x=>x.status==='pending').forEach(x=>{
+            count++;
+            text+=`(S) ${x.vendor||'-'} – ${x.item} ${x.w}kg @₹${x.r} = ₹${x.t} (${x.date})\n`;
+        });
+        db.purchases.filter(x=>x.status==='pending').forEach(x=>{
+            count++;
+            text+=`(P) ${x.vendor||'-'} – ${x.item} ${x.w}kg @₹${x.r} = ₹${x.t} (${x.date})\n`;
+        });
+        if(!count){ alert("No pending payments."); return; }
+        openWhatsAppWithText(text);
+    }else if(mode==='daily'){
+        const s=db.sales.filter(x=>x.status!=='pending').reduce((a,b)=>a+parseFloat(b.t||0),0);
+        const p=db.purchases.filter(x=>x.status!=='pending').reduce((a,b)=>a+parseFloat(b.t||0),0);
+        const e=db.expenses.reduce((a,b)=>a+parseFloat(b.amt||0),0);
+        const n=s-p-e;
+        let text=`📊 Daily Business Report – ${currentFirm}\n\nPaid Sales: ₹${s.toFixed(0)}\nPaid Purchases: ₹${p.toFixed(0)}\nExpenses: ₹${e.toFixed(0)}\n\nNet Profit: ₹${n.toFixed(0)}\n`;
+        openWhatsAppWithText(text);
+    }
+}
+
+function renderRateInputs(){
+    const div=document.getElementById('rateInputs'); div.innerHTML='';
+    db.items.forEach(i=>{
+        div.innerHTML+=`<div><label style="font-size:11px;">${i}</label><input type="number" class="rate-in" data-item="${i}" placeholder="₹"></div>`;
+    });
+}
+
+function generateOffer(){
+    const phone=document.getElementById('mPhone').value;
+    if(phone && phone.length!==10){ alert("Mobile must be 10 digits"); return; }
+    db.firmInfo={ name:document.getElementById('mFirm').value || currentFirm, phone:phone, place:document.getElementById('mPlace').value };
+    save();
+    let text=`📢 ${db.firmInfo.name.toUpperCase()} – ${document.getElementById('mTitle').value}\n📍 ${db.firmInfo.place}\n\nToday's Rates:\n`;
+    document.querySelectorAll('.rate-in').forEach(i=>{ if(i.value) text+=`🔴 ${i.dataset.item}: ₹${i.value}/kg\n`; });
+    if(db.firmInfo.phone) text+=`\n📞 ${db.firmInfo.phone}`;
+    document.getElementById('offerPreview').textContent=text;
+    document.getElementById('offerPreview').style.display='block';
+    document.getElementById('copyOfferBtn').style.display='block';
+    document.getElementById('shareOfferBtn').style.display='block';
+}
+
+function shareOffer(){
+    const text=document.getElementById('offerPreview').textContent;
+    if(!text){ alert("Generate offer first."); return; }
+    openWhatsAppWithText(text);
+}
+function copyOffer(){ navigator.clipboard.writeText(document.getElementById('offerPreview').textContent).then(()=>alert("Copied")); }
+
+function exportJSON(){
+    const d=new Date();
+    const dateStr=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}`;
+    const firmSafe=(currentFirm||'Default').replace(/[^a-z0-9]/gi,'_').toLowerCase();
+    const jsonStr=JSON.stringify(globalData,null,2);
+    const a=document.createElement('a');
+    a.href='data:application/json;base64,'+btoa(unescape(encodeURIComponent(jsonStr)));
+    a.download=`ScrapData_${firmSafe}_${dateStr}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function importJSON(input){
+    const file=input.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=e=>{
+        try{
+            const data=JSON.parse(e.target.result);
+            if(typeof data==='object'){
+                if(confirm("Overwrite ALL firms and data with this file?")){
+                    globalData=data;
+                    localStorage.setItem('scrap_manager_v10',JSON.stringify(globalData));
+                    location.reload();
+                }
+            }else alert("Invalid JSON");
+        }catch(err){ alert("Error reading file"); }
+    };
+    reader.readAsText(file); input.value='';
+}
+
+function exportCSV(){
+    let csv='Firm,Type,Sno,Date,Item,Desc,Weight,Rate,Total,Status\n';
+    db.purchases.forEach(x=>csv+=`"${currentFirm}",Purchase,${x.sno},${x.date},"${x.item}","${x.vendor}",${x.w},${x.r},${x.t},${x.status}\n`);
+    db.sales.forEach(x=>csv+=`"${currentFirm}",Sale,${x.sno},${x.date},"${x.item}","${x.vendor}",${x.w},${x.r},${x.t},${x.status}\n`);
+    db.expenses.forEach(x=>csv+=`"${currentFirm}",Expense,-,${x.date},-,"${x.desc}",-,${x.amt},${x.amt},-\n`);
+    const a=document.createElement('a');
+    a.href='data:text/csv;base64,'+btoa(unescape(encodeURIComponent(csv)));
+    a.download=currentFirm+'_Analysis.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function importCSVFile(input){
+    const file=input.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=e=>{
+        const rows=e.target.result.split('\n'); let added=0;
+        if(confirm(`Import transactions from ${file.name} into ${currentFirm}?`)){
+            rows.forEach((row,i)=>{
+                if(i===0) return;
+                const c=row.split(',');
+                if(c.length<8) return;
+                const type=c[1]?.trim();
+                if(type==='Purchase'){
+                    db.purchases.push({ id:Date.now()+i, sno:c[2], date:c[3], item:c[4].replace(/"/g,''), vendor:c[5].replace(/"/g,''), w:parseFloat(c[6]||0), r:parseFloat(c[7]||0), t:(parseFloat(c[8]||0)).toFixed(0), status:'paid' });
+                    added++;
+                }else if(type==='Sale'){
+                    db.sales.push({ id:Date.now()+i, sno:c[2], date:c[3], item:c[4].replace(/"/g,''), vendor:c[5].replace(/"/g,''), w:parseFloat(c[6]||0), r:parseFloat(c[7]||0), t:(parseFloat(c[8]||0)).toFixed(0), status:'paid' });
+                    added++;
+                }
+            });
+            save(); refreshAll(); alert(`Imported ${added} transactions`);
+        }
+    };
+    reader.readAsText(file); input.value='';
+}
+
+function clearFirmData(){
+    if(!confirm(`Clear all purchases, sales, expenses, days for ${currentFirm}?`)) return;
+    db.purchases=[]; db.sales=[]; db.expenses=[]; db.days=[];
+    save(); refreshAll(); showToast("Transactions cleared");
+}
+
+function deleteCurrentFirm(){
+    if(Object.keys(globalData).length<=1){ alert("Cannot delete last firm"); return; }
+    if(!confirm(`Delete firm "${currentFirm}" completely?`)) return;
+    delete globalData[currentFirm];
+    currentFirm=Object.keys(globalData)[0];
+    db=globalData[currentFirm];
+    if(!Array.isArray(db.items)){ db.items=[...defaultDB.items]; }
+    localStorage.setItem('activeFirm',currentFirm);
+    save(); renderFirmSelector(); refreshAll(); showToast("Firm deleted");
+}
+
+function clearAll(){
+    if(!confirm("FACTORY RESET: Delete all firms and data?")) return;
+    localStorage.clear(); location.reload();
+}
+
+function showToast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.className="show";
+    setTimeout(()=>t.className="",2500);
+}
+
+function exitApp(){
+    if(confirm('Close app?')){
+        if(window.Android && Android.closeApp) Android.closeApp();
+        else window.close();
+    }
+}
+
+window.onload=()=>{ renderFirmSelector(); refreshAll(); };
+</script>
+</body>
+</html>
